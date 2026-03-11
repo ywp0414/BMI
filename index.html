@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Q萌健康小食堂 - BMI 計算機</title>
+    <style>
+        /* --- CSS 樣式設定 --- */
+        :root {
+            --primary-color: #ff8b94;
+            --secondary-color: #ffaaa5;
+            --bg-color: #fff9e6;
+            --card-bg: rgba(255, 255, 255, 0.92);
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            /* Q版食物背景圖案 (使用重複的背景圖示) */
+            background-image: url('https://www.transparenttextures.com/patterns/food.png');
+            background-attachment: fixed;
+        }
+
+        .main-card {
+            background: var(--card-bg);
+            width: 90%;
+            max-width: 400px;
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(255, 139, 148, 0.2);
+            border: 4px solid #fff;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 裝飾用的小食物圖標 */
+        .food-icon {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.6;
+            z-index: -1;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            letter-spacing: 2px;
+        }
+
+        .input-box {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #666;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ffe5e5;
+            border-radius: 15px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: 0.3s;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--primary-color);
+            background-color: #fffafa;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 139, 148, 0.4);
+        }
+
+        button:hover {
+            transform: scale(1.03);
+            background-color: #ff707a;
+        }
+
+        /* 結果呈現區 */
+        #result-container {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 20px;
+            background: white;
+            display: none; /* 預設隱藏 */
+            animation: bounceIn 0.6s ease;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            70% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .bmi-number {
+            font-size: 3rem;
+            font-weight: 900;
+            margin: 10px 0;
+            color: var(--primary-color);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 20px;
+            border-radius: 50px;
+            color: white;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .message-box {
+            line-height: 1.6;
+            color: #555;
+            font-size: 0.95rem;
+            padding: 10px;
+            border-top: 1px dashed #eee;
+        }
+
+        /* 響應式調整 */
+        @media (max-width: 480px) {
+            .main-card { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-card">
+        <span class="food-icon" style="top: 10px; left: 10px;">🍞</span>
+        <span class="food-icon" style="bottom: 20px; right: 20px;">🍓</span>
+
+        <h1>🍱 健康小食堂</h1>
+        
+        <div class="input-box">
+            <label for="height">身高 (cm)</label>
+            <input type="number" id="height" placeholder="例如：165" step="0.1">
+        </div>
+
+        <div class="input-box">
+            <label for="weight">體重 (kg)</label>
+            <input type="number" id="weight" placeholder="例如：55" step="0.1">
+        </div>
+
+        <button onclick="calcBMI()">開始計算</button>
+
+        <div id="result-container">
+            <div>你的 BMI 數值為</div>
+            <div class="bmi-number" id="bmi-val">--</div>
+            <div id="status" class="status-badge">--</div>
+            <div class="message-box" id="message"></div>
+        </div>
+    </div>
+
+    <script>
+        /* --- JavaScript 邏輯 --- */
+        function calcBMI() {
+            const h = document.getElementById('height').value;
+            const w = document.getElementById('weight').value;
+
+            // 驗證輸入
+            if (!h || !w || h <= 0 || w <= 0) {
+                alert("親愛的，請填入正確的身高體重喔！🍔");
+                return;
+            }
+
+            // 精確計算 (身高換算為公尺)
+            const heightInMeter = h / 100;
+            const bmi = (w / (heightInMeter * heightInMeter)).toFixed(1);
+
+            displayResult(bmi);
+        }
+
+        function displayResult(bmi) {
+            const container = document.getElementById('result-container');
+            const bmiText = document.getElementById('bmi-val');
+            const statusBadge = document.getElementById('status');
+            const msgBox = document.getElementById('message');
+
+            container.style.display = 'block';
+            bmiText.innerText = bmi;
+
+            let status = "";
+            let color = "";
+            let quote = "";
+
+            // 判斷標準與鼓勵語
+            if (bmi < 18.5) {
+                status = "體重過輕 🍦";
+                color = "#ffcc5c";
+                quote = "哎呀，你就像棉花糖一樣輕盈呢！美食是生命中美好的事物，記得多犒賞自己吃點營養的食物，把自己養得更有精神喔！✨";
+            } else if (bmi >= 18.5 && bmi < 24) {
+                status = "健康滿分 🥦";
+                color = "#88d8b0";
+                quote = "太棒了！你的狀態就像新鮮蔬菜一樣充滿活力。請繼續保持這份平衡，愛自己、愛健康，你現在的樣子最美了！💖";
+            } else if (bmi >= 24 && bmi < 27) {
+                status = "稍微過重 🍕";
+                color = "#ffab73";
+                quote = "最近是不是過得太幸福了呢？沒關係，這是一份甜蜜的負擔。讓我們每天多走十分鐘路，少喝一杯含糖飲料，身體會感謝你的！💪";
+            } else {
+                status = "需要注意 🍩";
+                color = "#ff707a";
+                quote = "親愛的，美食雖好但健康更有價。為了陪你愛的家人吃更多頓飯，現在開始稍微控管一下份量吧！一點點的改變，就能換來大大的健康喔！加油！🔥";
+            }
+
+            statusBadge.innerText = status;
+            statusBadge.style.backgroundColor = color;
+            msgBox.innerText = quote;
+
+            // 自動滾動到結果位置
+            container.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
